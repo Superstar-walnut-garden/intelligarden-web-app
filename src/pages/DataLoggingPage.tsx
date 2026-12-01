@@ -40,7 +40,10 @@ const DataLoggingPage: React.FC = () => {
 
       <div className="container mt-4">
         <div className="bg-light p-4 rounded border w-100 w-md-50 mx-auto">
-          <Tabs defaultActiveKey="config" className="mb-3">
+          <Tabs defaultActiveKey="raw" className="mb-3">
+            <Tab eventKey="raw" title="Log Files">
+              <LogFilesPage />
+            </Tab>
             <Tab eventKey="config" title="Config">
               {logConfig ? (
                 <form
@@ -151,10 +154,6 @@ const DataLoggingPage: React.FC = () => {
                   Loading configuration...
                 </div>
               )}
-            </Tab>
-
-            <Tab eventKey="raw" title="Raw Data">
-              <LogFilesPage />
             </Tab>
 
             <Tab eventKey="charts" title="Charts & Analysis">
