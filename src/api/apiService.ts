@@ -7,45 +7,39 @@ const apiBaseUrl = "/api";
 // -----------------------
 // Log File Manager API
 // -----------------------
-
-export interface LogFileContent {
-  [timestamp: string]: Record<string, any>;
-}
-
-// GET handler for a single file
-export const getLogFile = async (path: string): Promise<LogFileContent> => {
-  const response = await axios.get<LogFileContent>(
-    `/api/file?path=${encodeURIComponent(path)}`,
-  );
-  return response.data;
-};
-
-// Define types for clarity
-export interface LogFile {
+export interface FileExplorerEntry {
   name: string;
   path: string;
+  isDirectory: boolean;
   size: number;
 }
 
-export interface LogFolder {
-  name: string;
+export interface FileExplorerResponse {
   path: string;
-  folders: LogFolder[];
-  files: LogFile[];
+  isDirectory: boolean;
+  entries: FileExplorerEntry[];
 }
 
-export interface LogFilesResponse {
-  path: string;
-  folders: LogFolder[];
-  files: LogFile[];
-}
+export type LogFileContent = Record<string, Record<string, unknown>>;
 
-// API handler
-export const getLogFiles = async (): Promise<LogFilesResponse> => {
-  const response = await axios.get<LogFilesResponse>(apiBaseUrl + "/files");
+export const getDirectory = async (
+  path: string,
+): Promise<FileExplorerResponse> => {
+  const response = await axios.get<FileExplorerResponse>(
+    `/api/file?path=${encodeURIComponent(path)}`,
+  );
+
   return response.data;
 };
 
+export const getLogFile = async (path: string): Promise<string> => {
+  const response = await axios.get<string>(
+    `/api/file?path=${encodeURIComponent(path)}`,
+    { responseType: "text" },
+  );
+
+  return response.data;
+};
 // -----------------------
 // Logging API
 // -----------------------

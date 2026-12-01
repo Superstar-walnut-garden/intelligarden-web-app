@@ -1,32 +1,93 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import * as ApiService from "../api/apiService";
 import FileBrowser from "../Components/FileBrowser";
 import FileViewer from "../Components/FileViewer";
-import { LogFilesResponse } from "../api/apiService";
 
-interface LogFilesPageProps {
-  logFilesData: LogFilesResponse;
-}
+const ROOT_PATH = "/";
 
-const LogFilesPage: React.FC<LogFilesPageProps> = ({ logFilesData }) => {
+const LogFilesPage: React.FC = () => {
+  const [currentPath, setCurrentPath] = useState(ROOT_PATH);
+  const [entries, setEntries] = useState<ApiService.FileExplorerEntry[]>([]);
+  const [directoryLoading, setDirectoryLoading] = useState(true);
+  const [directoryError, setDirectoryError] = useState<string | null>(null);
+
   const [selectedFilePath, setSelectedFilePath] = useState<string | null>(null);
-  const [viewerOpen, setViewerOpen] = useState(false);
+  const [fileContent, setFileContent] = useState<string | null>(null);
+  const [fileLoading, setFileLoading] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+
+  const loadDirectory = useCallback(async (path: string) => {
+    setDirectoryLoading(true);
+    setDirectoryError(null);
+
+    try {
+      const directory = await ApiService.getDirectory(path);
+
+      setCurrentPath(directory.path);
+      setEntries(directory.entries);
+    } catch (error) {
+      console.error("Error fetching directory:", error);
+      setDirectoryError("Failed to load directory.");
+    } finally {
+      setDirectoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDirectory(ROOT_PATH);
+  }, [loadDirectory]);
+
+  const openFile = async (path: string) => {
+    setSelectedFilePath(path);
+    setFileContent(null);
+    setFileError(null);
+    setFileLoading(true);
+
+    try {
+      setFileContent(await ApiService.getLogFile(path));
+    } catch (error) {
+      console.error("Error fetching file:", error);
+      setFileError("Failed to load file.");
+    } finally {
+      setFileLoading(false);
+    }
+  };
+
+  const closeFile = () => {
+    setSelectedFilePath(null);
+    setFileContent(null);
+    setFileError(null);
+  };
+
+  const goUp = () => {
+    const parentPath =
+      currentPath.replace(/\/+$/, "").split("/").slice(0, -1).join("/") || "/";
+
+    void loadDirectory(parentPath);
+  };
 
   return (
-    <div>
+    <>
       <FileBrowser
-        data={logFilesData}
-        onFileClick={(path) => {
-          setSelectedFilePath(path);
-          setViewerOpen(true);
-        }}
+        path={currentPath}
+        entries={entries}
+        loading={directoryLoading}
+        error={directoryError}
+        canGoUp={currentPath !== ROOT_PATH && currentPath !== "/"}
+        onGoUp={goUp}
+        onDirectoryClick={loadDirectory}
+        onFileClick={openFile}
       />
 
       <FileViewer
         filePath={selectedFilePath}
-        show={viewerOpen}
-        onClose={() => setViewerOpen(false)}
+        content={fileContent}
+        loading={fileLoading}
+        error={fileError}
+        show={selectedFilePath !== null}
+        onClose={closeFile}
       />
-    </div>
+    </>
   );
 };
 
