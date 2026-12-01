@@ -9,49 +9,35 @@ const DataLoggingPage: React.FC = () => {
   const [logConfig, setLogConfig] =
     useState<ApiService.DataLoggingConfigApiData | null>(null);
 
-  const [logFiles, setLogFiles] = useState<ApiService.LogFilesResponse | null>(
-    null
-  );
-
-  const fetchLogFiles = async () => {
-    try {
-      const logFiles = await ApiService.getLogFiles();
-      setLogFiles(logFiles);
-    } catch (error) {
-      console.error("Error fetching log files:", error);
-    }
-  };
-
-  const fetchConfig = async () => {
-    try {
-      const config = await ApiService.getDataLoggingConfig();
-      setLogConfig(config);
-    } catch (error) {
-      console.error("Error fetching Data Logging config:", error);
-    }
-  };
-  // retrive config from api
-  useEffect(() => {
-    fetchConfig();
-  }, []);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetchLogFiles();
+    ApiService.getDataLoggingConfig()
+      .then(setLogConfig)
+      .catch((error) =>
+        console.error("Error fetching Data Logging config:", error),
+      );
   }, []);
 
-  // save config to api
-  const saveConfig = async (config: ApiService.DataLoggingConfigApiData) => {
+  const saveConfig = async () => {
+    if (!logConfig) return;
+
+    setSaving(true);
+
     try {
-      await ApiService.setDataLoggingConfig(config);
+      await ApiService.setDataLoggingConfig(logConfig);
+      setLogConfig(await ApiService.getDataLoggingConfig());
     } catch (error) {
       console.error("Error saving Data Logging config:", error);
+    } finally {
+      setSaving(false);
     }
-    fetchConfig();
   };
 
   return (
     <>
       <TitleBar title="Data Logging" />
+
       <div className="container mt-4">
         <div className="bg-light p-4 rounded border w-100 w-md-50 mx-auto">
           <Tabs defaultActiveKey="config" className="mb-3">
@@ -60,7 +46,7 @@ const DataLoggingPage: React.FC = () => {
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    saveConfig(logConfig);
+                    void saveConfig();
                   }}
                 >
                   <div className="form-check form-switch mb-3">
@@ -68,11 +54,12 @@ const DataLoggingPage: React.FC = () => {
                       className="form-check-input"
                       type="checkbox"
                       id="enabled"
-                      checked={logConfig?.enabled}
+                      checked={logConfig.enabled}
                       onChange={(e) =>
-                        setLogConfig((prev) =>
-                          prev ? { ...prev, enabled: e.target.checked } : prev
-                        )
+                        setLogConfig({
+                          ...logConfig,
+                          enabled: e.target.checked,
+                        })
                       }
                     />
                     <label className="form-check-label" htmlFor="enabled">
@@ -88,17 +75,12 @@ const DataLoggingPage: React.FC = () => {
                       type="number"
                       className="form-control"
                       id="maxFileSizeBytes"
-                      placeholder="Enter maximum size"
-                      value={logConfig?.maxFileSizeBytes}
+                      value={logConfig.maxFileSizeBytes}
                       onChange={(e) =>
-                        setLogConfig((prev) =>
-                          prev
-                            ? {
-                                ...prev,
-                                maxFileSizeBytes: Number(e.target.value),
-                              }
-                            : prev
-                        )
+                        setLogConfig({
+                          ...logConfig,
+                          maxFileSizeBytes: Number(e.target.value),
+                        })
                       }
                     />
                   </div>
@@ -114,17 +96,12 @@ const DataLoggingPage: React.FC = () => {
                       type="number"
                       className="form-control"
                       id="maxFileRotationCount"
-                      placeholder="Enter rotation count"
-                      value={logConfig?.maxFileRotationCount}
+                      value={logConfig.maxFileRotationCount}
                       onChange={(e) =>
-                        setLogConfig((prev) =>
-                          prev
-                            ? {
-                                ...prev,
-                                maxFileRotationCount: Number(e.target.value),
-                              }
-                            : prev
-                        )
+                        setLogConfig({
+                          ...logConfig,
+                          maxFileRotationCount: Number(e.target.value),
+                        })
                       }
                     />
                   </div>
@@ -137,12 +114,12 @@ const DataLoggingPage: React.FC = () => {
                       type="text"
                       className="form-control"
                       id="basePath"
-                      placeholder="Enter base path"
-                      value={logConfig?.basePath}
+                      value={logConfig.basePath}
                       onChange={(e) =>
-                        setLogConfig((prev) =>
-                          prev ? { ...prev, basePath: e.target.value } : prev
-                        )
+                        setLogConfig({
+                          ...logConfig,
+                          basePath: e.target.value,
+                        })
                       }
                     />
                   </div>
@@ -155,31 +132,31 @@ const DataLoggingPage: React.FC = () => {
                       type="text"
                       className="form-control"
                       id="status"
-                      placeholder="Current status"
                       disabled
-                      value={logConfig?.status}
+                      value={logConfig.status}
                     />
                   </div>
 
                   <button
                     type="submit"
                     className="btn btn-primary"
-                    onClick={() => logConfig && saveConfig(logConfig)}
+                    disabled={saving}
                   >
-                    Save / Apply
+                    {saving ? "Saving..." : "Save / Apply"}
                   </button>
                 </form>
               ) : (
-                <div>Loading...</div>
+                <div className="text-center py-4">
+                  <div className="spinner-border spinner-border-sm me-2" />
+                  Loading configuration...
+                </div>
               )}
             </Tab>
+
             <Tab eventKey="raw" title="Raw Data">
-              {logFiles ? (
-                <LogFilesPage logFilesData={logFiles} />
-              ) : (
-                <div>Loading...</div>
-              )}
+              <LogFilesPage />
             </Tab>
+
             <Tab eventKey="charts" title="Charts & Analysis">
               {/* Charts content */}
             </Tab>
