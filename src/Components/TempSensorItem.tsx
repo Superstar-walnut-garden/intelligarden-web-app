@@ -51,6 +51,12 @@ const TempSensorItem: React.FC<TempSensorItemComponentProps> = ({
     if (!isEditing) setLocalItem(item);
   }, [item]);
 
+  const handleLogConfigChange = (config: LogConfigProps) => {
+    const updatedItem = { ...localItem, ...config };
+    setLocalItem(updatedItem);
+    onSave(updatedItem);
+  };
+
   return (
     <div
       className={`list-group-item ${
@@ -94,19 +100,17 @@ const TempSensorItem: React.FC<TempSensorItemComponentProps> = ({
             </button>
           </div>
         </div>
-        <LogConfig
-          config={{
-            logInterval: item.logInterval,
-            logOnlyOnChange: item.logOnlyOnChange,
-            loggingEnabled: item.loggingEnabled,
-          }}
-          onChange={(config: LogConfigProps) => {
-            localItem.logInterval = config.logInterval;
-            localItem.logOnlyOnChange = config.logOnlyOnChange;
-            localItem.loggingEnabled = config.loggingEnabled;
-          }}
-          disabled={!isEditing}
-        />
+        <div className="m-2 mb-3">
+          <LogConfig
+            config={{
+              loggingEnabled: localItem.loggingEnabled,
+              logInterval: localItem.logInterval,
+              logOnlyOnChange: localItem.logOnlyOnChange,
+            }}
+            onChange={handleLogConfigChange}
+            showSettings={true}
+          />
+        </div>
         <div className="d-flex w-100">
           <button
             className="btn btn-danger w-100 mx-1"

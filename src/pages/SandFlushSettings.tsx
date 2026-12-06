@@ -73,7 +73,7 @@ const SandFlushSettings: React.FC = () => {
   };
 
   return (
-    <>
+    <div class="w-100 mw-100">
       <TitleBar title="SandFlush Pro" />
       <div className="d-flex flex-column align-items-center">
         <div className="d-flex justify-content-center align-items-center w-100">
@@ -127,7 +127,7 @@ const SandFlushSettings: React.FC = () => {
           />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
