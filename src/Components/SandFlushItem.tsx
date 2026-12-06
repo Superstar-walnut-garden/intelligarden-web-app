@@ -12,6 +12,7 @@ import {
 import FusionBusDevPicker from "./FusionBusDevPicker";
 import LogConfig from "./LogConfig";
 import { LogConfigProps } from "./LogConfig";
+import ItemTitleBar from "./ItemTitleBar";
 
 interface SandFlushItemComponentProps {
   item: SandFlushApiData;
@@ -89,16 +90,15 @@ const SandFlushItem: React.FC<SandFlushItemComponentProps> = ({
 
   // Update logging configuration
   const handleLogConfigChange = (config: LogConfigProps) => {
-    setLocalItem((prev) => ({
-      ...prev,
-      ...config,
-    }));
+    const updatedItem = { ...localItem, ...config };
+    setLocalItem(updatedItem);
+    onSave(updatedItem);
   };
 
   // Trigger manual flush
   const handleManualFlush = () => {
     onSave({
-      ...item,
+      ...localItem,
       manualFlush: true,
     });
   };
@@ -106,7 +106,7 @@ const SandFlushItem: React.FC<SandFlushItemComponentProps> = ({
   // Cancel active backwash
   const handleCancelFlush = () => {
     onSave({
-      ...item,
+      ...localItem,
       cancelFlush: true,
     });
   };
@@ -122,7 +122,7 @@ const SandFlushItem: React.FC<SandFlushItemComponentProps> = ({
     `dP ${localItem.dpSetpoint}`,
     localItem.triggerMode,
     `Seq ${localItem.switchSequence ? "ON" : "OFF"}`,
-    localItem.loggingEnabled ? `Log ${localItem.logInterval}s` : "Log OFF",
+    localItem.loggingEnabled ? `Log ON` : "Log OFF",
   ].join(" · ");
 
   // Format filtration time
@@ -137,46 +137,43 @@ const SandFlushItem: React.FC<SandFlushItemComponentProps> = ({
     <div className={`card shadow-sm m-2 ${isEditing ? "border-primary" : ""}`}>
       {/* Header */}
       <div className="card-header p-0">
-        <div className="py-2 px-3 d-flex justify-content-between align-items-center">
-          <div className="flex-grow-1 me-2">
-            {isEditing ? (
-              <input
-                className="form-control form-control-sm"
-                value={localItem.name}
-                onChange={(e) =>
-                  setLocalItem((prev) => ({
-                    ...prev,
-                    name: e.target.value,
-                  }))
-                }
-              />
-            ) : (
-              <strong>{localItem.name}</strong>
-            )}
+        <ItemTitleBar
+          name={localItem.name}
+          subtitle={"id: " + localItem.id}
+          onNameChange={(name) => {
+            const updatedItem = { ...localItem, name };
+            setLocalItem(updatedItem);
+            onSave(updatedItem);
+          }}
+        >
+          <span
+            className={`badge ${
+              localItem.status ? "bg-success" : "bg-secondary"
+            }`}
+          >
+            {localItem.status ? "ON" : "OFF"}
+          </span>
 
-            <div className="small text-muted">ID: {localItem.id}</div>
-          </div>
+          <LogConfig
+            config={{
+              loggingEnabled: localItem.loggingEnabled,
+              logInterval: localItem.logInterval,
+              logOnlyOnChange: localItem.logOnlyOnChange,
+            }}
+            onChange={handleLogConfigChange}
+            showSettings={false}
+          />
 
-          <div className="d-flex align-items-center gap-2">
-            <span
-              className={`badge ${
-                localItem.status ? "bg-success" : "bg-secondary"
-              }`}
-            >
-              {localItem.status ? "ON" : "OFF"}
-            </span>
-
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-danger border-0"
-              onClick={handleRemove}
-              title="Remove item"
-              aria-label="Remove item"
-            >
-              <Trash />
-            </button>
-          </div>
-        </div>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-danger border-0"
+            onClick={handleRemove}
+            title="Remove item"
+            aria-label="Remove item"
+          >
+            <Trash />
+          </button>
+        </ItemTitleBar>
 
         {!isBackwashing &&
           (item.autoBackwashInterrupted || item.startupDelayRemaining > 0) && (
@@ -354,7 +351,7 @@ const SandFlushItem: React.FC<SandFlushItemComponentProps> = ({
 
                 <select
                   className="form-select form-select-sm"
-                  style={{ width: "100px" }}
+                  style={{ width: "125px" }}
                   value={localItem.triggerMode}
                   onChange={(e) =>
                     setLocalItem((prev) => ({
@@ -369,9 +366,11 @@ const SandFlushItem: React.FC<SandFlushItemComponentProps> = ({
                   <option value={TriggerMode.ManualOnly}>Manual Only</option>
                 </select>
               </div>
+
+              {/* dP sensor */}
               <div className="d-flex align-items-center justify-content-between py-1">
                 <label className="small text-muted">dP sensor</label>
-                <div style={{ width: "100px" }}>
+                <div style={{ width: "125px" }}>
                   <FusionBusDevPicker
                     devices={fusionBusDevs}
                     filterDevices={(device) => device.type === "PressureSensor"}
@@ -408,19 +407,6 @@ const SandFlushItem: React.FC<SandFlushItemComponentProps> = ({
                 >
                   Switch sequence
                 </label>
-              </div>
-
-              {/* Logging configuration */}
-              <div className="border-top mt-2 pt-2">
-                <LogConfig
-                  config={{
-                    logInterval: localItem.logInterval,
-                    logOnlyOnChange: localItem.logOnlyOnChange,
-                    loggingEnabled: localItem.loggingEnabled,
-                  }}
-                  onChange={handleLogConfigChange}
-                  disabled={!isEditing}
-                />
               </div>
             </div>
           )}

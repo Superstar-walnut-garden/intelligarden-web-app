@@ -1,136 +1,168 @@
 import React, { useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { GearFill } from "react-bootstrap-icons";
+import { JournalText, GearFill } from "react-bootstrap-icons";
 
 export interface LogConfigProps {
-  logInterval: number;
-  logOnlyOnChange: boolean;
+  logInterval?: number;
+  logOnlyOnChange?: boolean;
   loggingEnabled: boolean;
 }
 
 interface LogConfigComponentProps {
   config: LogConfigProps;
   onChange: (config: LogConfigProps) => void;
-  disabled: boolean;
+  disabled?: boolean;
+  showSettings?: boolean;
 }
 
 const LogConfig: React.FC<LogConfigComponentProps> = ({
   config,
   onChange,
   disabled = false,
+  showSettings = true,
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [localConfig, setLocalConfig] = useState(config);
 
-  const handleToggleLogging = () => {
-    setLocalConfig((prevConfig) => {
-      const updatedConfig = {
-        ...prevConfig,
-        loggingEnabled: !prevConfig.loggingEnabled,
-      };
-      onChange(updatedConfig);
-      return updatedConfig;
-    });
+  const updateConfig = (changes: Partial<LogConfigProps>) => {
+    setLocalConfig((prev) => ({ ...prev, ...changes }));
+  };
+
+  const openSettings = () => {
+    setLocalConfig(config);
+    setShowModal(true);
+  };
+
+  const closeSettings = () => {
+    onChange(localConfig);
+    setShowModal(false);
   };
 
   return (
-    <div className="d-flex align-items-center m-2">
-      <div className="d-flex align-items-center">
-        <div className="btn-group" role="group">
-          {/* Toggle button */}
-          <button
-            className={`btn ${
-              localConfig.loggingEnabled
-                ? "btn-success"
-                : "btn-outline-secondary"
-            } 
-                d-flex align-items-center rounded-end-0`}
-            onClick={handleToggleLogging}
-            disabled={disabled}
-          >
-            {localConfig.loggingEnabled ? "Logging On" : "Logging Off"}
-          </button>
+    <>
+      <div className="btn-group">
+        <button
+          type="button"
+          className={`btn btn-sm d-flex align-items-center gap-1 ${
+            config.loggingEnabled ? "btn-success" : "btn-outline-secondary"
+          }`}
+          onClick={() =>
+            onChange({
+              ...config,
+              loggingEnabled: !config.loggingEnabled,
+            })
+          }
+          disabled={disabled}
+          title={config.loggingEnabled ? "Disable logging" : "Enable logging"}
+        >
+          <JournalText size={15} />
+          Log
+        </button>
 
-          {/* Settings button */}
+        {showSettings && (
           <button
-            className="btn btn-outline-secondary d-flex align-items-center rounded-start-0"
-            onClick={() => setShowModal(true)}
+            type="button"
+            className="btn btn-sm btn-outline-secondary rounded-start-0 d-flex align-items-center justify-content-center"
+            style={{ width: "32px", height: "32px" }}
+            onClick={openSettings}
             disabled={disabled}
-            aria-label="Logging Settings"
+            title="Logging settings"
+            aria-label="Logging settings"
           >
-            <GearFill />
+            <GearFill size={15} />
           </button>
-        </div>
+        )}
       </div>
 
-      {/* Modal for settings */}
       {showModal && (
         <div
           className="modal show d-block"
           tabIndex={-1}
           role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeSettings();
+          }}
           style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
         >
-          <div className="modal-dialog" role="document">
-            <div className="modal-content">
-              <div className="modal-header">
-                <h5 className="modal-title">Logging Settings</h5>
+          <div
+            className="modal-dialog modal-sm modal-dialog-centered"
+            role="document"
+          >
+            <div className="modal-content shadow">
+              <div className="modal-header py-2">
+                <h6 className="modal-title d-flex align-items-center gap-2">
+                  <JournalText className="text-secondary" />
+                  Logging settings
+                </h6>
+
                 <button
                   type="button"
                   className="btn-close"
-                  onClick={() => {
-                    setShowModal(false);
-                    onChange(localConfig);
-                  }}
-                ></button>
+                  onClick={closeSettings}
+                  aria-label="Close"
+                />
               </div>
+
               <div className="modal-body">
                 <div className="mb-3">
-                  <label className="form-label">Interval (seconds)</label>
+                  <label className="form-label small text-muted">
+                    Interval (seconds)
+                  </label>
+
                   <input
                     type="number"
-                    className="form-control"
-                    value={localConfig.logInterval}
-                    onChange={(e) => {
-                      setLocalConfig((prevItem) => ({
-                        ...prevItem,
-                        logInterval: Number(e.target.value),
-                      }));
-                    }}
+                    min="1"
+                    step="1"
+                    className="form-control form-control-sm"
+                    value={localConfig.logInterval ?? ""}
+                    onChange={(e) =>
+                      updateConfig({
+                        logInterval:
+                          e.target.value === ""
+                            ? undefined
+                            : Number(e.target.value),
+                      })
+                    }
                   />
                 </div>
+
                 <div className="form-check">
                   <input
-                    className="form-check-input"
+                    id="log-only-on-change"
                     type="checkbox"
-                    checked={localConfig.logOnlyOnChange}
-                    onChange={(e) => {
-                      setLocalConfig((prevItem) => ({
-                        ...prevItem,
-                        logOnlyOnChange: Boolean(e.target.checked),
-                      }));
-                    }}
+                    className="form-check-input"
+                    checked={localConfig.logOnlyOnChange ?? false}
+                    onChange={(e) =>
+                      updateConfig({
+                        logOnlyOnChange: e.target.checked,
+                      })
+                    }
                   />
-                  <label className="form-check-label">Log only on change</label>
+
+                  <label
+                    htmlFor="log-only-on-change"
+                    className="form-check-label small"
+                  >
+                    Log only on change
+                  </label>
                 </div>
               </div>
-              <div className="modal-footer">
+
+              <div className="modal-footer py-2">
                 <button
                   type="button"
-                  className="btn btn-success"
-                  onClick={() => {
-                    setShowModal(false);
-                    onChange(localConfig);
-                  }}
+                  className="btn btn-sm btn-primary"
+                  onClick={closeSettings}
                 >
-                  Apply
+                  Save
                 </button>
               </div>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

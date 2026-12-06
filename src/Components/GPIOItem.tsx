@@ -62,6 +62,12 @@ const GPIOItem: React.FC<GPIOItemComponentProps> = ({
     }));
   };
 
+  const handleLogConfigChange = (config: LogConfigProps) => {
+    const updatedItem = { ...localItem, ...config };
+    setLocalItem(updatedItem);
+    onSave(updatedItem);
+  };
+
   const [isEditing, setIsEditing] = useState(false);
   const [localItem, setLocalItem] = useState(item);
   const handleEditClick = () => {
@@ -155,19 +161,17 @@ const GPIOItem: React.FC<GPIOItemComponentProps> = ({
           />
         </div>
       </div>
-      <LogConfig
-        config={{
-          logInterval: item.logInterval,
-          logOnlyOnChange: item.logOnlyOnChange,
-          loggingEnabled: item.loggingEnabled,
-        }}
-        onChange={(config: LogConfigProps) => {
-          localItem.logInterval = config.logInterval;
-          localItem.logOnlyOnChange = config.logOnlyOnChange;
-          localItem.loggingEnabled = config.loggingEnabled;
-        }}
-        disabled={!isEditing}
-      />
+      <div className="m-2 mb-3">
+        <LogConfig
+          config={{
+            loggingEnabled: localItem.loggingEnabled,
+            logInterval: localItem.logInterval,
+            logOnlyOnChange: localItem.logOnlyOnChange,
+          }}
+          onChange={handleLogConfigChange}
+          showSettings={true}
+        />
+      </div>
 
       <div className="d-flex align-items-center w-100 m-2 mb-3">
         <div className="d-flex flex-column">
