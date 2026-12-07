@@ -12,6 +12,7 @@ interface FileBrowserProps {
   onDirectoryClick: (path: string) => void;
   onFileClick: (path: string) => void;
   onDelete: (path: string) => void;
+  onRefresh: () => void;
 }
 
 const FileBrowser: React.FC<FileBrowserProps> = ({
@@ -24,6 +25,7 @@ const FileBrowser: React.FC<FileBrowserProps> = ({
   onDirectoryClick,
   onFileClick,
   onDelete,
+  onRefresh,
 }) => {
   return (
     <div>
@@ -34,6 +36,14 @@ const FileBrowser: React.FC<FileBrowserProps> = ({
           disabled={!canGoUp || loading}
         >
           &larr; Up
+        </button>
+        <button
+          className="btn btn-outline-secondary btn-sm"
+          onClick={onRefresh}
+          disabled={loading}
+          title="Refresh directory"
+        >
+          ↻
         </button>
 
         <span className="text-muted small text-break">{path}</span>

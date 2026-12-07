@@ -92,6 +92,7 @@ const LogFilesPage: React.FC = () => {
         onDirectoryClick={loadDirectory}
         onFileClick={openFile}
         onDelete={deleteEntry}
+        onRefresh={() => loadDirectory(currentPath)}
       />
 
       <FileViewer
