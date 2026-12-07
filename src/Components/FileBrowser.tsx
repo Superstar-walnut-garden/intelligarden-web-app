@@ -1,6 +1,7 @@
 import React from "react";
 import { FileExplorerEntry } from "../api/apiService";
 import { Spinner } from "react-bootstrap";
+import { Trash } from "react-bootstrap-icons";
 
 interface FileBrowserProps {
   path: string;
@@ -84,18 +85,18 @@ const FileBrowser: React.FC<FileBrowserProps> = ({
                     ? "Folder"
                     : `${entry.size.toLocaleString()} B`}
                 </small>
-
-                <span
-                  role="button"
-                  className="text-danger"
-                  title={`Delete ${entry.path}`}
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-danger border-0"
                   onClick={(event) => {
                     event.stopPropagation();
                     onDelete(entry.path);
                   }}
+                  title="Remove item"
+                  aria-label="Remove item"
                 >
-                  🗑
-                </span>
+                  <Trash />
+                </button>
               </span>
             </button>
           ))}
