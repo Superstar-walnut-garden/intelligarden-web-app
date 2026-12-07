@@ -11,6 +11,7 @@ interface FileBrowserProps {
   onGoUp: () => void;
   onDirectoryClick: (path: string) => void;
   onFileClick: (path: string) => void;
+  onDelete: (path: string) => void;
 }
 
 const FileBrowser: React.FC<FileBrowserProps> = ({
@@ -22,6 +23,7 @@ const FileBrowser: React.FC<FileBrowserProps> = ({
   onGoUp,
   onDirectoryClick,
   onFileClick,
+  onDelete,
 }) => {
   return (
     <div>
@@ -66,11 +68,25 @@ const FileBrowser: React.FC<FileBrowserProps> = ({
                 {entry.name}
               </span>
 
-              <small className="text-muted ms-3 text-nowrap">
-                {entry.isDirectory
-                  ? "Folder"
-                  : `${entry.size.toLocaleString()} B`}
-              </small>
+              <span className="d-flex align-items-center gap-3 ms-3">
+                <small className="text-muted text-nowrap">
+                  {entry.isDirectory
+                    ? "Folder"
+                    : `${entry.size.toLocaleString()} B`}
+                </small>
+
+                <span
+                  role="button"
+                  className="text-danger"
+                  title={`Delete ${entry.path}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onDelete(entry.path);
+                  }}
+                >
+                  🗑
+                </span>
+              </span>
             </button>
           ))}
         </div>

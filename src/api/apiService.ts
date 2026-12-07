@@ -40,6 +40,11 @@ export const getLogFile = async (path: string): Promise<string> => {
 
   return response.data;
 };
+
+export const removeLogFile = async (path: string): Promise<void> => {
+  await axios.delete(`/api/file?path=${encodeURIComponent(path)}`);
+};
+
 // -----------------------
 // Logging API
 // -----------------------
