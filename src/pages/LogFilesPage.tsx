@@ -66,6 +66,20 @@ const LogFilesPage: React.FC = () => {
     void loadDirectory(parentPath);
   };
 
+  const deleteEntry = async (path: string) => {
+    if (!window.confirm(`Are you sure you want to delete "${path}"?`)) return;
+
+    try {
+      await ApiService.removeLogFile(path);
+      await loadDirectory(currentPath);
+
+      if (selectedFilePath === path) closeFile();
+    } catch (error) {
+      console.error("Error deleting entry:", error);
+      setDirectoryError("Failed to delete entry.");
+    }
+  };
+
   return (
     <>
       <FileBrowser
@@ -77,6 +91,8 @@ const LogFilesPage: React.FC = () => {
         onGoUp={goUp}
         onDirectoryClick={loadDirectory}
         onFileClick={openFile}
+        onDelete={deleteEntry}
+        onRefresh={() => loadDirectory(currentPath)}
       />
 
       <FileViewer

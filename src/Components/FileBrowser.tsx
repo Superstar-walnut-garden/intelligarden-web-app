@@ -1,6 +1,7 @@
 import React from "react";
 import { FileExplorerEntry } from "../api/apiService";
 import { Spinner } from "react-bootstrap";
+import { Trash } from "react-bootstrap-icons";
 
 interface FileBrowserProps {
   path: string;
@@ -11,6 +12,8 @@ interface FileBrowserProps {
   onGoUp: () => void;
   onDirectoryClick: (path: string) => void;
   onFileClick: (path: string) => void;
+  onDelete: (path: string) => void;
+  onRefresh: () => void;
 }
 
 const FileBrowser: React.FC<FileBrowserProps> = ({
@@ -22,6 +25,8 @@ const FileBrowser: React.FC<FileBrowserProps> = ({
   onGoUp,
   onDirectoryClick,
   onFileClick,
+  onDelete,
+  onRefresh,
 }) => {
   return (
     <div>
@@ -32,6 +37,14 @@ const FileBrowser: React.FC<FileBrowserProps> = ({
           disabled={!canGoUp || loading}
         >
           &larr; Up
+        </button>
+        <button
+          className="btn btn-outline-secondary btn-sm"
+          onClick={onRefresh}
+          disabled={loading}
+          title="Refresh directory"
+        >
+          ↻
         </button>
 
         <span className="text-muted small text-break">{path}</span>
@@ -66,11 +79,25 @@ const FileBrowser: React.FC<FileBrowserProps> = ({
                 {entry.name}
               </span>
 
-              <small className="text-muted ms-3 text-nowrap">
-                {entry.isDirectory
-                  ? "Folder"
-                  : `${entry.size.toLocaleString()} B`}
-              </small>
+              <span className="d-flex align-items-center gap-3 ms-3">
+                <small className="text-muted text-nowrap">
+                  {entry.isDirectory
+                    ? "Folder"
+                    : `${entry.size.toLocaleString()} B`}
+                </small>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-danger border-0"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onDelete(entry.path);
+                  }}
+                  title="Remove item"
+                  aria-label="Remove item"
+                >
+                  <Trash />
+                </button>
+              </span>
             </button>
           ))}
         </div>
