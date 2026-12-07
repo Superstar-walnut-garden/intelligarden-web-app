@@ -29,6 +29,8 @@ export const getDirectory = async (
     `/api/file?path=${encodeURIComponent(path)}`,
   );
 
+  if ("error" in response.data) throw new Error(String(response.data.error));
+
   return response.data;
 };
 
