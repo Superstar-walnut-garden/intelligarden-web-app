@@ -199,21 +199,21 @@ export const setHotspotConfig = async (
 };
 
 // -----------------------
-// temp sensor config API
+// fusionbus config API
 // -----------------------
-export interface TempSensorConfig {
+export interface FusionBusConfig {
   sensorPin: number;
 }
 
-export const getTempSensorConfig = async (): Promise<TempSensorConfig> => {
-  const response = await axios.get<TempSensorConfig>(
+export const getFusionBusConfig = async (): Promise<FusionBusConfig> => {
+  const response = await axios.get<FusionBusConfig>(
     apiBaseUrl + "/temp-sensor-config",
   );
   return response.data;
 };
 
-export const setTempSensorConfig = async (
-  payload: TempSensorConfig,
+export const setFusionBusConfig = async (
+  payload: FusionBusConfig,
 ): Promise<void> => {
   await axios.put(apiBaseUrl + "/temp-sensor-config", payload, {
     headers: { "Content-Type": "application/json" },
